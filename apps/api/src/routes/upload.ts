@@ -75,8 +75,74 @@ const upload = multer({
 // ============================================
 
 /**
- * POST /api/upload
- * Upload files for a chat session
+ * @swagger
+ * /api/upload:
+ *   post:
+ *     summary: Upload files for evaluation
+ *     description: Upload up to 3 files (.txt, .md, .pdf) for a chat session. Max 5MB per file.
+ *     tags: [File Upload]
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - chatSessionId
+ *               - files
+ *             properties:
+ *               chatSessionId:
+ *                 type: string
+ *                 description: ID of the chat session
+ *               files:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                   format: binary
+ *                 minItems: 1
+ *                 maxItems: 3
+ *                 description: Files to upload (max 3)
+ *     responses:
+ *       201:
+ *         description: Files uploaded successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "3 file(s) uploaded successfully"
+ *                 files:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/UploadedFile'
+ *       400:
+ *         description: Invalid request or file limit exceeded
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: Not authenticated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Chat session not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 router.post(
 	"/",
@@ -293,8 +359,48 @@ router.post(
 );
 
 /**
- * GET /api/upload/:chatSessionId
- * Get all uploaded files for a chat session
+ * @swagger
+ * /api/upload/{chatSessionId}:
+ *   get:
+ *     summary: List uploaded files
+ *     description: Get all uploaded files for a specific chat session
+ *     tags: [File Upload]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: chatSessionId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Chat session ID
+ *     responses:
+ *       200:
+ *         description: List of uploaded files
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/UploadedFile'
+ *       401:
+ *         description: Not authenticated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Chat session not found or no access
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 router.get(
 	"/:chatSessionId",
@@ -340,8 +446,48 @@ router.get(
 );
 
 /**
- * DELETE /api/upload/:fileId
- * Delete an uploaded file
+ * @swagger
+ * /api/upload/{fileId}:
+ *   delete:
+ *     summary: Delete an uploaded file
+ *     description: Deletes a specific uploaded file from storage and database
+ *     tags: [File Upload]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: fileId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: File ID
+ *     responses:
+ *       204:
+ *         description: File deleted successfully
+ *       401:
+ *         description: Not authenticated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       403:
+ *         description: No access to this file
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: File not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 router.delete("/:fileId", requireAuth, async (req: Request, res: Response) => {
 	try {

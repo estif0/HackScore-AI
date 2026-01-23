@@ -28,8 +28,93 @@ router.use(requireAuth);
 // ============================================
 
 /**
- * GET /api/evaluate/stream
- * Stream evaluation results via SSE
+ * @swagger
+ * /api/evaluate/stream:
+ *   get:
+ *     summary: Stream evaluation results (SSE)
+ *     description: Starts an AI evaluation and streams results in real-time using Server-Sent Events. The chat session must have a submission message before calling this endpoint.
+ *     tags: [Evaluation]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: chatSessionId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID of the chat session to evaluate
+ *     responses:
+ *       200:
+ *         description: SSE stream of evaluation events
+ *         content:
+ *           text/event-stream:
+ *             schema:
+ *               type: object
+ *               oneOf:
+ *                 - type: object
+ *                   properties:
+ *                     type:
+ *                       type: string
+ *                       enum: [connected, analysis_started]
+ *                 - $ref: '#/components/schemas/CategoryScore'
+ *                 - type: object
+ *                   properties:
+ *                     type:
+ *                       type: string
+ *                       enum: [final_verdict]
+ *                     finalScore:
+ *                       type: number
+ *                       example: 8.4
+ *                     verdict:
+ *                       type: string
+ *                       example: "Strong Candidate"
+ *                     summary:
+ *                       type: string
+ *                       example: "This project demonstrates strong innovation and technical depth."
+ *                 - type: object
+ *                   properties:
+ *                     type:
+ *                       type: string
+ *                       enum: [evaluation_complete]
+ *             examples:
+ *               connected:
+ *                 value: "data: {\"type\":\"connected\"}\n\n"
+ *               analysis_started:
+ *                 value: "data: {\"type\":\"analysis_started\"}\n\n"
+ *               category_score:
+ *                 value: "data: {\"type\":\"category_score\",\"category\":\"Innovation\",\"score\":8,\"reasoning\":\"Strong originality\"}\n\n"
+ *               final_verdict:
+ *                 value: "data: {\"type\":\"final_verdict\",\"finalScore\":8.4,\"verdict\":\"Strong Candidate\",\"summary\":\"Excellent project\"}\n\n"
+ *       400:
+ *         description: Invalid request or no submission found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: Not authenticated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       403:
+ *         description: No access to this chat session
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Chat session not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error during evaluation
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 router.get("/stream", async (req: Request, res: Response) => {
 	try {

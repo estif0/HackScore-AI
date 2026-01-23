@@ -27,6 +27,16 @@ pnpm start
 
 The API server runs on **http://localhost:4000** by default.
 
+### API Documentation
+
+Interactive API documentation is available via Swagger:
+
+**Swagger UI:** http://localhost:4000/api-docs
+
+**OpenAPI Spec:** http://localhost:4000/api-docs.json
+
+See [/docs/swagger-guide.md](../../docs/swagger-guide.md) for detailed testing instructions.
+
 ## Environment Variables
 
 See `.env.example` in the root directory for required environment variables.

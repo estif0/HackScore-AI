@@ -113,15 +113,34 @@ curl http://localhost:4000/health
 
 # Check authentication
 curl http://localhost:4000/api/auth/session
+
+# Open Swagger API Documentation
+open http://localhost:4000/api-docs
 ```
 
 ## 📚 Documentation
 
 - [Project Overview](docs/project-overview.md) - Detailed specification
 - [Development Steps](docs/steps.md) - Task tracking
+- [Swagger Guide](docs/swagger-guide.md) - **Interactive API testing**
 - [Authentication Guide](docs/authentication.md) - Auth setup & API
 - [Database Reference](docs/database-reference.md) - Database commands
 - [Phase 2 Summary](docs/phase-2-summary.md) - Latest progress
+
+## 🧪 API Testing
+
+**Swagger UI** provides interactive API documentation where you can test all endpoints directly from your browser:
+
+**URL:** http://localhost:4000/api-docs
+
+Features:
+- 📖 Complete endpoint documentation
+- 🧪 Try endpoints directly in browser
+- 🔐 Session-based authentication
+- 📊 Request/response examples
+- ✅ Schema validation
+
+See [Swagger Guide](docs/swagger-guide.md) for detailed testing workflows.
 
 ## 🔐 Authentication
 

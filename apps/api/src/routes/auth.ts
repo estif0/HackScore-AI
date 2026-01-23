@@ -15,8 +15,37 @@ const router: ExpressRouter = Router();
 // ============================================
 
 /**
- * GET /api/auth/session
- * Returns the current user if authenticated
+ * @swagger
+ * /api/auth/session:
+ *   get:
+ *     summary: Get current session
+ *     description: Returns the currently authenticated user if session exists
+ *     tags: [Authentication]
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: Session information
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 user:
+ *                   oneOf:
+ *                     - $ref: '#/components/schemas/User'
+ *                     - type: 'null'
+ *             examples:
+ *               authenticated:
+ *                 value:
+ *                   user:
+ *                     id: "cm75g4h7b0000ux7n8b5e2k3l"
+ *                     email: "user@example.com"
+ *                     authProvider: "google"
+ *                     createdAt: "2026-01-23T12:00:00.000Z"
+ *               unauthenticated:
+ *                 value:
+ *                   user: null
  */
 router.get("/session", (req, res) => {
 	const response: SessionResponse = {
@@ -30,8 +59,15 @@ router.get("/session", (req, res) => {
 // ============================================
 
 /**
- * GET /api/auth/google
- * Initiates Google OAuth flow
+ * @swagger
+ * /api/auth/google:
+ *   get:
+ *     summary: Initiate Google OAuth login
+ *     description: Redirects to Google OAuth consent screen
+ *     tags: [Authentication]
+ *     responses:
+ *       302:
+ *         description: Redirect to Google OAuth
  */
 router.get(
 	"/google",
@@ -39,8 +75,23 @@ router.get(
 );
 
 /**
- * GET /api/auth/google/callback
- * Handles Google OAuth callback
+ * @swagger
+ * /api/auth/google/callback:
+ *   get:
+ *     summary: Google OAuth callback
+ *     description: Handles Google OAuth callback after user authorization
+ *     tags: [Authentication]
+ *     parameters:
+ *       - in: query
+ *         name: code
+ *         schema:
+ *           type: string
+ *         description: Authorization code from Google
+ *     responses:
+ *       302:
+ *         description: Redirect to application dashboard
+ *       401:
+ *         description: Authentication failed
  */
 router.get(
 	"/google/callback",
@@ -56,9 +107,50 @@ router.get(
 // ============================================
 
 /**
- * POST /api/auth/magic-link
- * Sends a magic link to the user's email
- * Note: This is a simplified implementation for MVP
+ * @swagger
+ * /api/auth/magic-link:
+ *   post:
+ *     summary: Request magic link login
+ *     description: Sends a magic link to user's email (simplified demo implementation - auto-logs in)
+ *     tags: [Authentication]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: user@example.com
+ *     responses:
+ *       200:
+ *         description: Magic link sent (or auto-logged in for demo)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Magic link sent (auto-logged in for demo)"
+ *                 user:
+ *                   $ref: '#/components/schemas/User'
+ *       400:
+ *         description: Invalid request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 router.post("/magic-link", async (req, res) => {
 	try {
@@ -117,8 +209,31 @@ router.post("/magic-link", async (req, res) => {
 // ============================================
 
 /**
- * POST /api/auth/logout
- * Logs out the current user
+ * @swagger
+ * /api/auth/logout:
+ *   post:
+ *     summary: Logout user
+ *     description: Destroys the user session and logs out
+ *     tags: [Authentication]
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: Successfully logged out
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Logged out successfully"
+ *       500:
+ *         description: Server error during logout
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 router.post("/logout", (req, res) => {
 	req.logout((err) => {

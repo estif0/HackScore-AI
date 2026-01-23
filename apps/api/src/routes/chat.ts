@@ -26,8 +26,52 @@ router.use(requireAuth);
 // ============================================
 
 /**
- * POST /api/chat
- * Create a new chat session
+ * @swagger
+ * /api/chat:
+ *   post:
+ *     summary: Create a new chat session
+ *     description: Creates a new evaluation chat session for the authenticated user
+ *     tags: [Chat Sessions]
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - title
+ *             properties:
+ *               title:
+ *                 type: string
+ *                 minLength: 1
+ *                 example: "AI-Powered Recipe Generator"
+ *     responses:
+ *       201:
+ *         description: Chat session created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ChatSession'
+ *       400:
+ *         description: Invalid request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: Not authenticated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 router.post("/", async (req: Request, res: Response) => {
 	try {
@@ -68,8 +112,35 @@ router.post("/", async (req: Request, res: Response) => {
 });
 
 /**
- * GET /api/chat
- * List all chat sessions for the authenticated user
+ * @swagger
+ * /api/chat:
+ *   get:
+ *     summary: List all chat sessions
+ *     description: Retrieves all chat sessions for the authenticated user
+ *     tags: [Chat Sessions]
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: List of chat sessions
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/ChatSession'
+ *       401:
+ *         description: Not authenticated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 router.get("/", async (req: Request, res: Response) => {
 	try {
@@ -95,8 +166,57 @@ router.get("/", async (req: Request, res: Response) => {
 });
 
 /**
- * GET /api/chat/:id
- * Get a specific chat session with messages and files
+ * @swagger
+ * /api/chat/{id}:
+ *   get:
+ *     summary: Get chat session details
+ *     description: Retrieves a specific chat session with all messages and uploaded files
+ *     tags: [Chat Sessions]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Chat session ID
+ *     responses:
+ *       200:
+ *         description: Chat session with messages and files
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ChatSession'
+ *                 - type: object
+ *                   properties:
+ *                     messages:
+ *                       type: array
+ *                       items:
+ *                         $ref: '#/components/schemas/Message'
+ *                     files:
+ *                       type: array
+ *                       items:
+ *                         $ref: '#/components/schemas/UploadedFile'
+ *       401:
+ *         description: Not authenticated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Chat session not found or no access
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 router.get("/:id", async (req: Request, res: Response) => {
 	try {
@@ -143,8 +263,42 @@ router.get("/:id", async (req: Request, res: Response) => {
 });
 
 /**
- * DELETE /api/chat/:id
- * Delete a chat session (and all related messages and files)
+ * @swagger
+ * /api/chat/{id}:
+ *   delete:
+ *     summary: Delete a chat session
+ *     description: Deletes a chat session and all related messages and files
+ *     tags: [Chat Sessions]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Chat session ID
+ *     responses:
+ *       204:
+ *         description: Chat session deleted successfully
+ *       401:
+ *         description: Not authenticated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Chat session not found or no access
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 router.delete("/:id", async (req: Request, res: Response) => {
 	try {
@@ -183,8 +337,74 @@ router.delete("/:id", async (req: Request, res: Response) => {
 });
 
 /**
- * POST /api/chat/:id/messages
- * Add a message to a chat session
+ * @swagger
+ * /api/chat/{id}/messages:
+ *   post:
+ *     summary: Add a message to chat session
+ *     description: Creates a new message in the chat session
+ *     tags: [Chat Sessions]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Chat session ID
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - role
+ *               - subtype
+ *               - content
+ *             properties:
+ *               role:
+ *                 type: string
+ *                 enum: [user, agent]
+ *                 example: user
+ *               subtype:
+ *                 type: string
+ *                 enum: [submission, rubric_score, final_verdict, system]
+ *                 example: submission
+ *               content:
+ *                 type: object
+ *                 description: Message content as JSON
+ *     responses:
+ *       201:
+ *         description: Message created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Message'
+ *       400:
+ *         description: Invalid request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: Not authenticated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       403:
+ *         description: No access to this chat session
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 router.post("/:id/messages", async (req: Request, res: Response) => {
 	try {
@@ -241,8 +461,76 @@ router.post("/:id/messages", async (req: Request, res: Response) => {
 });
 
 /**
- * POST /api/chat/:id/submission
- * Create a submission message with automatic file integration
+ * @swagger
+ * /api/chat/{id}/submission:
+ *   post:
+ *     summary: Create submission with file integration
+ *     description: Creates a submission message with automatic integration of uploaded files
+ *     tags: [Chat Sessions]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Chat session ID
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - descriptionText
+ *             properties:
+ *               descriptionText:
+ *                 type: string
+ *                 minLength: 1
+ *                 example: "An AI-powered recipe generator that creates personalized meal plans"
+ *               readmeText:
+ *                 type: string
+ *                 example: "# Recipe Generator\n\nBuilt with React and TensorFlow"
+ *               codeSnippetsText:
+ *                 type: string
+ *                 example: "const generateRecipe = async (ingredients) => {...}"
+ *     responses:
+ *       201:
+ *         description: Submission created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   $ref: '#/components/schemas/Message'
+ *                 submissionContext:
+ *                   $ref: '#/components/schemas/SubmissionContext'
+ *       400:
+ *         description: Invalid request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: Not authenticated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       403:
+ *         description: No access to this chat session
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 router.post("/:id/submission", async (req: Request, res: Response) => {
 	try {

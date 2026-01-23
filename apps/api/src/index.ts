@@ -5,8 +5,10 @@ import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
 import pg from "pg";
 import morgan from "morgan";
+import swaggerUi from "swagger-ui-express";
 import passport from "./config/passport.js";
 import { authConfig } from "./config/auth.js";
+import { swaggerSpec } from "./config/swagger.js";
 import authRoutes from "./routes/auth.js";
 import chatRoutes from "./routes/chat.js";
 import uploadRoutes from "./routes/upload.js";
@@ -72,17 +74,83 @@ app.use(passport.session());
 // ROUTES
 // ============================================
 
-// Health check endpoint
+/**
+ * @swagger
+ * /health:
+ *   get:
+ *     summary: Health check endpoint
+ *     description: Returns server status and timestamp
+ *     tags: [Health]
+ *     responses:
+ *       200:
+ *         description: Server is healthy
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: ok
+ *                 timestamp:
+ *                   type: string
+ *                   format: date-time
+ */
 app.get("/health", (_req, res) => {
 	res.json({ status: "ok", timestamp: new Date().toISOString() });
 });
 
-// Basic API route
+/**
+ * @swagger
+ * /:
+ *   get:
+ *     summary: API root endpoint
+ *     description: Returns welcome message
+ *     tags: [Health]
+ *     responses:
+ *       200:
+ *         description: Welcome message
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ */
 app.get("/", (_req, res) => {
 	res.json({ message: "Welcome to the HackScore-AI API" });
 });
+
+/**
+ * @swagger
+ * /api:
+ *   get:
+ *     summary: API base endpoint
+ *     description: Returns API server message
+ *     tags: [Health]
+ *     responses:
+ *       200:
+ *         description: API server message
+ */
 app.get("/api", (_req, res) => {
 	res.json({ message: "HackScore-AI API Server" });
+});
+
+// Swagger API documentation
+app.use("/api-docs", swaggerUi.serve);
+app.get(
+	"/api-docs",
+	swaggerUi.setup(swaggerSpec, {
+		customCss: ".swagger-ui .topbar { display: none }",
+		customSiteTitle: "HackScore-AI API Documentation",
+	}),
+);
+
+// Swagger JSON spec
+app.get("/api-docs.json", (_req, res) => {
+	res.setHeader("Content-Type", "application/json");
+	res.send(swaggerSpec);
 });
 
 // Authentication routes
@@ -138,4 +206,5 @@ app.listen(PORT, () => {
 		`📊 Database connected: ${process.env.DATABASE_URL?.split("@")[1]}`,
 	);
 	console.log(`🔐 Authentication enabled`);
+	console.log(`📚 API Documentation: http://localhost:${PORT}/api-docs`);
 });
