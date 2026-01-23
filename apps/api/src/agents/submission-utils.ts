@@ -31,6 +31,7 @@ export function assembleSubmissionContext(
 ): SubmissionContext {
 	const context: SubmissionContext = {
 		descriptionText: descriptionText.trim(),
+		uploadedDocsText: [],
 	};
 
 	// Add optional fields
