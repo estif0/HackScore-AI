@@ -11,7 +11,7 @@ import {
 } from "express";
 import { requireAuth } from "../middleware/auth.js";
 import * as db from "../services/database.js";
-
+import { assembleSubmissionContext } from "../agents/submission-utils.js";
 const router: ExpressRouter = Router();
 
 // ============================================
@@ -235,6 +235,78 @@ router.post("/:id/messages", async (req: Request, res: Response) => {
 		res.status(500).json({
 			error: "Internal Server Error",
 			message: "Failed to create message",
+			statusCode: 500,
+		});
+	}
+});
+
+/**
+ * POST /api/chat/:id/submission
+ * Create a submission message with automatic file integration
+ */
+router.post("/:id/submission", async (req: Request, res: Response) => {
+	try {
+		if (!req.user) {
+			return res.status(401).json({
+				error: "Unauthorized",
+				message: "User not authenticated",
+				statusCode: 401,
+			});
+		}
+
+		const chatSessionId = req.params.id as string;
+		const { descriptionText, readmeText, codeSnippetsText } = req.body;
+
+		// Validate required field
+		if (!descriptionText || descriptionText.trim().length === 0) {
+			return res.status(400).json({
+				error: "Bad Request",
+				message: "descriptionText is required",
+				statusCode: 400,
+			});
+		}
+
+		// Verify ownership
+		const ownsSession = await db.userOwnsChatSession(
+			req.user.id,
+			chatSessionId,
+		);
+		if (!ownsSession) {
+			return res.status(403).json({
+				error: "Forbidden",
+				message: "You do not have access to this chat session",
+				statusCode: 403,
+			});
+		}
+
+		// Get uploaded files for this session
+		const uploadedFiles = await db.findFilesByChatSessionId(chatSessionId);
+
+		// Assemble submission context
+		const submissionContext = assembleSubmissionContext(
+			descriptionText,
+			readmeText,
+			codeSnippetsText,
+			uploadedFiles,
+		);
+
+		// Create submission message
+		const message = await db.createMessage({
+			chatSessionId,
+			role: "user",
+			subtype: "submission",
+			content: submissionContext as unknown as Record<string, unknown>,
+		});
+
+		res.status(201).json({
+			message,
+			uploadedFilesCount: uploadedFiles.length,
+		});
+	} catch (error) {
+		console.error("Error creating submission:", error);
+		res.status(500).json({
+			error: "Internal Server Error",
+			message: "Failed to create submission",
 			statusCode: 500,
 		});
 	}

@@ -14,6 +14,7 @@ import path from "path";
 import fs from "fs";
 import { requireAuth } from "../middleware/auth.js";
 import * as db from "../services/database.js";
+import * as fileProcessing from "../services/file-processing.js";
 
 const router: ExpressRouter = Router();
 
@@ -47,19 +48,13 @@ const fileFilter = (
 	file: Express.Multer.File,
 	cb: multer.FileFilterCallback,
 ) => {
-	// Allowed MIME types
-	const allowedMimeTypes = [
-		"text/plain", // .txt
-		"text/markdown", // .md
-		"application/pdf", // .pdf
-	];
-
-	if (allowedMimeTypes.includes(file.mimetype)) {
+	// Use the file processing service's validation
+	if (fileProcessing.isSupportedMimeType(file.mimetype)) {
 		cb(null, true);
 	} else {
 		cb(
 			new Error(
-				"Invalid file type. Only .txt, .md, and .pdf files are allowed.",
+				`Invalid file type. Only ${fileProcessing.ALLOWED_MIME_TYPES.join(", ")} are allowed.`,
 			),
 		);
 	}
@@ -70,32 +65,10 @@ const upload = multer({
 	storage,
 	fileFilter,
 	limits: {
-		fileSize: 5 * 1024 * 1024, // 5MB max file size
-		files: 3, // Max 3 files
+		fileSize: fileProcessing.FILE_LIMITS.MAX_FILE_SIZE,
+		files: fileProcessing.FILE_LIMITS.MAX_FILES_PER_SESSION,
 	},
 });
-
-// ============================================
-// HELPER FUNCTIONS
-// ============================================
-
-/**
- * Extract text from uploaded file
- */
-async function extractTextFromFile(
-	filePath: string,
-	mimeType: string,
-): Promise<string> {
-	if (mimeType === "text/plain" || mimeType === "text/markdown") {
-		// Read text files directly
-		return fs.promises.readFile(filePath, "utf-8");
-	} else if (mimeType === "application/pdf") {
-		// TODO: For Phase 7, implement PDF text extraction
-		// For now, return placeholder
-		return "[PDF content extraction not yet implemented]";
-	}
-	return "";
-}
 
 // ============================================
 // UPLOAD ENDPOINTS
@@ -108,7 +81,7 @@ async function extractTextFromFile(
 router.post(
 	"/",
 	requireAuth,
-	upload.array("files", 3),
+	upload.array("files", fileProcessing.FILE_LIMITS.MAX_FILES_PER_SESSION),
 	async (req: Request, res: Response) => {
 		try {
 			if (!req.user) {
@@ -173,7 +146,10 @@ router.post(
 			// Check existing file count
 			const existingFiles =
 				await db.findFilesByChatSessionId(chatSessionId);
-			if (existingFiles.length + req.files.length > 3) {
+			if (
+				existingFiles.length + req.files.length >
+				fileProcessing.FILE_LIMITS.MAX_FILES_PER_SESSION
+			) {
 				// Clean up uploaded files
 				for (const file of req.files) {
 					fs.unlinkSync(file.path);
@@ -181,45 +157,101 @@ router.post(
 
 				return res.status(400).json({
 					error: "Bad Request",
-					message: "Maximum 3 files allowed per chat session",
+					message: `Maximum ${fileProcessing.FILE_LIMITS.MAX_FILES_PER_SESSION} files allowed per chat session`,
 					statusCode: 400,
 				});
 			}
 
 			// Process each uploaded file
 			const uploadedFiles = [];
+			const processingErrors: Array<{
+				filename: string;
+				errors: string[];
+			}> = [];
 
 			for (const file of req.files) {
 				try {
-					// Extract text from file
-					const extractedText = await extractTextFromFile(
+					// Process file using the file-processing service
+					const result = await fileProcessing.processUploadedFile(
 						file.path,
+						file.originalname,
 						file.mimetype,
+						file.size,
 					);
 
-					// Create database record
+					if (!result.isValid) {
+						// Track processing errors but continue with other files
+						processingErrors.push({
+							filename: file.originalname,
+							errors: result.errors,
+						});
+
+						// Delete the problematic file
+						fs.unlinkSync(file.path);
+						continue;
+					}
+
+					// Create database record with processed text
 					const uploadedFile = await db.createUploadedFile({
 						chatSessionId,
 						filename: file.originalname,
 						mimeType: file.mimetype,
 						storageUrl: file.path,
-						extractedText,
+						extractedText: result.extractedText,
 					});
 
-					uploadedFiles.push(uploadedFile);
+					uploadedFiles.push({
+						...uploadedFile,
+						wordCount: result.wordCount,
+						characterCount: result.characterCount,
+					});
 				} catch (error) {
 					console.error(
 						`Error processing file ${file.originalname}:`,
 						error,
 					);
-					// Continue processing other files
+
+					// Track error and continue
+					processingErrors.push({
+						filename: file.originalname,
+						errors: [
+							error instanceof Error
+								? error.message
+								: "Unknown processing error",
+						],
+					});
+
+					// Delete the problematic file
+					try {
+						fs.unlinkSync(file.path);
+					} catch (unlinkError) {
+						console.error("Error deleting file:", unlinkError);
+					}
 				}
 			}
 
-			res.status(201).json({
-				message: "Files uploaded successfully",
+			// Return response with both successes and errors
+			if (uploadedFiles.length === 0 && processingErrors.length > 0) {
+				// All files failed processing
+				return res.status(422).json({
+					error: "Unprocessable Entity",
+					message: "All files failed processing",
+					processingErrors,
+					statusCode: 422,
+				});
+			}
+
+			// Some or all files succeeded
+			const response: Record<string, unknown> = {
+				message: `Successfully uploaded ${uploadedFiles.length} file(s)`,
 				files: uploadedFiles,
-			});
+			};
+
+			if (processingErrors.length > 0) {
+				response.warnings = processingErrors;
+			}
+
+			res.status(201).json(response);
 		} catch (error) {
 			// Clean up uploaded files on error
 			if (req.files && Array.isArray(req.files)) {
@@ -239,13 +271,13 @@ router.post(
 				if (error.code === "LIMIT_FILE_SIZE") {
 					return res.status(400).json({
 						error: "Bad Request",
-						message: "File size exceeds 5MB limit",
+						message: `File size exceeds ${fileProcessing.FILE_LIMITS.MAX_FILE_SIZE / (1024 * 1024)}MB limit`,
 						statusCode: 400,
 					});
 				} else if (error.code === "LIMIT_FILE_COUNT") {
 					return res.status(400).json({
 						error: "Bad Request",
-						message: "Maximum 3 files allowed",
+						message: `Maximum ${fileProcessing.FILE_LIMITS.MAX_FILES_PER_SESSION} files allowed`,
 						statusCode: 400,
 					});
 				}
