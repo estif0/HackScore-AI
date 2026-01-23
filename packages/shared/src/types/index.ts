@@ -123,3 +123,36 @@ export interface EvaluationResult {
 	verdict: Verdict;
 	summary: string;
 }
+
+// ============================================
+// API REQUEST/RESPONSE TYPES
+// ============================================
+
+export interface CreateChatRequest {
+	title: string;
+	submission: SubmissionContext;
+}
+
+export interface CreateChatResponse {
+	chatSession: ChatSession;
+	message: Message;
+}
+
+export interface UploadFileRequest {
+	chatSessionId: string;
+	file: File;
+}
+
+export interface UploadFileResponse {
+	uploadedFile: UploadedFile;
+}
+
+export interface SessionResponse {
+	user: User | null;
+}
+
+export interface ApiError {
+	error: string;
+	message: string;
+	statusCode: number;
+}
