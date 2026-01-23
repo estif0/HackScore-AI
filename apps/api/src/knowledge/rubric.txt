@@ -1,0 +1,123 @@
+# HackScore-AI Judging Rubric
+
+This rubric defines how hackathon projects are evaluated across 5 key categories.
+Each category is scored from 1-10 with specific criteria.
+
+## Category 1: Innovation (1-10)
+**What we're measuring:** Originality, novelty, and creative approach
+
+**Scoring Guidelines:**
+- 9-10: Highly original idea that introduces a new concept or combines existing technologies in unexpected ways
+- 7-8: Fresh take on existing problems with clear differentiation from competitors
+- 5-6: Standard approach with some unique elements
+- 3-4: Common solution with minimal innovation
+- 1-2: Derivative idea with no distinguishing features
+
+**Key Questions:**
+- Have we seen this exact solution before?
+- Does it challenge conventional approaches?
+- Is there a creative "aha!" moment?
+
+---
+
+## Category 2: Technical Complexity (1-10)
+**What we're measuring:** Engineering depth, technical sophistication, implementation difficulty
+
+**Scoring Guidelines:**
+- 9-10: Advanced technical implementation using cutting-edge technologies, complex algorithms, or sophisticated architecture
+- 7-8: Solid technical execution with multiple integrated systems or challenging implementation
+- 5-6: Moderate technical complexity, uses standard frameworks appropriately
+- 3-4: Basic implementation with minimal technical challenges
+- 1-2: Very simple technical execution or proof-of-concept only
+
+**Key Questions:**
+- How difficult was this to build?
+- Does it demonstrate strong engineering skills?
+- Are there technically impressive components?
+
+---
+
+## Category 3: Practical Impact (1-10)
+**What we're measuring:** Real-world usefulness, potential for adoption, solves actual problems
+
+**Scoring Guidelines:**
+- 9-10: Addresses critical problem with clear, measurable impact on target users
+- 7-8: Solves real problem with demonstrated user value
+- 5-6: Useful application with moderate practical benefit
+- 3-4: Limited practical application or niche use case
+- 1-2: No clear practical value or purely theoretical
+
+**Key Questions:**
+- Who would actually use this?
+- What problem does it solve?
+- Can we measure the impact?
+
+---
+
+## Category 4: Clarity & Presentation (1-10)
+**What we're measuring:** How well the idea is explained, documentation quality, pitch effectiveness
+
+**Scoring Guidelines:**
+- 9-10: Crystal clear explanation with compelling narrative, excellent documentation, easy to understand
+- 7-8: Well-structured presentation with good documentation and clear value proposition
+- 5-6: Adequate explanation though some aspects need clarification
+- 3-4: Confusing presentation or incomplete documentation
+- 1-2: Unclear problem statement, poor explanation, hard to follow
+
+**Key Questions:**
+- Can someone understand this quickly?
+- Is the value proposition clear?
+- Is the documentation helpful?
+
+---
+
+## Category 5: Feasibility (1-10)
+**What we're measuring:** Can this realistically be built and deployed? Technical viability.
+
+**Scoring Guidelines:**
+- 9-10: Completely feasible with clear technical path, realistic scope for hackathon
+- 7-8: Achievable with reasonable effort and resources
+- 5-6: Feasible but requires significant resources or time beyond typical hackathon
+- 3-4: Major technical or resource constraints make implementation challenging
+- 1-2: Not technically feasible or requires unrealistic resources
+
+**Key Questions:**
+- Can this actually be built?
+- Are there insurmountable technical barriers?
+- Is the scope realistic?
+
+---
+
+## Final Score Calculation
+
+**Final Score = Average of all 5 category scores**
+
+Formula: (Innovation + Technical Complexity + Practical Impact + Clarity & Presentation + Feasibility) / 5
+
+---
+
+## Verdict Assignment
+
+Based on the final score:
+
+**8.0 - 10.0: Strong Candidate**
+- Recommendation: This project shows excellent promise and should advance
+- Characteristics: High marks across multiple categories, clear potential
+
+**5.0 - 7.9: Promising but Needs Work**
+- Recommendation: Good foundation but requires refinement before advancing
+- Characteristics: Strong in some areas, needs improvement in others
+
+**1.0 - 4.9: Not Hackathon-Ready**
+- Recommendation: Significant issues prevent advancement
+- Characteristics: Major gaps in multiple categories, needs substantial rework
+
+---
+
+## Evaluation Principles
+
+1. **Be Objective:** Score based on evidence, not assumptions
+2. **Be Specific:** Provide concrete reasons for each score
+3. **Be Fair:** Judge all projects against the same criteria
+4. **Be Constructive:** Explain how projects could improve
+5. **Be Transparent:** Show your reasoning clearly
