@@ -77,6 +77,9 @@ app.get("/health", (_req, res) => {
 });
 
 // Basic API route
+app.get("/", (_req, res) => {
+	res.json({ message: "Welcome to the HackScore-AI API" });
+});
 app.get("/api", (_req, res) => {
 	res.json({ message: "HackScore-AI API Server" });
 });
