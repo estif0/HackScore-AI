@@ -84,7 +84,7 @@ router.get("/stream", async (req: Request, res: Response) => {
 		}
 
 		const submissionContext =
-			submissionMessage.content as SubmissionContext;
+			submissionMessage.content as unknown as SubmissionContext;
 
 		// Set up SSE headers
 		res.setHeader("Content-Type", "text/event-stream");
