@@ -349,11 +349,11 @@ Backend streaming infrastructure is complete:
    - POST `/api/chat/:id/messages` for saving submission messages
 
 3. **Documentation:**
-   - Complete backend implementation guide in `docs/phase-6-integration-guide.md`
+   - Complete backend implementation guide in `docs/phase-6-backend.md`
    - API documentation and testing instructions
    - Frontend integration examples for future implementation
 
-**Status:** Phase 6 backend is 100% complete and tested. Frontend SSE integration is pending - will be implemented after frontend reorganization is complete. See `docs/phase-6-integration-guide.md` for backend API details and future frontend integration plan.
+**Status:** Phase 6 backend is 100% complete and tested. Frontend SSE integration is pending - will be implemented after frontend reorganization is complete. See `docs/phase-6-backend.md` for backend API details and future frontend integration plan.
 
 ---
 
