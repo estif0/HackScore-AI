@@ -182,4 +182,62 @@ router.delete("/:id", async (req: Request, res: Response) => {
 	}
 });
 
+/**
+ * POST /api/chat/:id/messages
+ * Add a message to a chat session
+ */
+router.post("/:id/messages", async (req: Request, res: Response) => {
+	try {
+		if (!req.user) {
+			return res.status(401).json({
+				error: "Unauthorized",
+				message: "User not authenticated",
+				statusCode: 401,
+			});
+		}
+
+		const chatSessionId = req.params.id as string;
+		const { role, subtype, content } = req.body;
+
+		// Validate input
+		if (!role || !subtype || !content) {
+			return res.status(400).json({
+				error: "Bad Request",
+				message: "role, subtype, and content are required",
+				statusCode: 400,
+			});
+		}
+
+		// Verify ownership
+		const ownsSession = await db.userOwnsChatSession(
+			req.user.id,
+			chatSessionId,
+		);
+		if (!ownsSession) {
+			return res.status(403).json({
+				error: "Forbidden",
+				message: "You do not have access to this chat session",
+				statusCode: 403,
+			});
+		}
+
+		// Create message
+		const message = await db.createMessage({
+			chatSessionId,
+			role,
+			subtype,
+			content,
+		});
+
+		res.status(201).json(message);
+	} catch (error) {
+		console.error("Error creating message:", error);
+		res.status(500).json({
+			error: "Internal Server Error",
+			message: "Failed to create message",
+			statusCode: 500,
+		});
+	}
+});
+
 export default router;

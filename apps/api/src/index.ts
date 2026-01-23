@@ -10,6 +10,7 @@ import { authConfig } from "./config/auth.js";
 import authRoutes from "./routes/auth.js";
 import chatRoutes from "./routes/chat.js";
 import uploadRoutes from "./routes/upload.js";
+import evaluateRoutes from "./routes/evaluate.js";
 
 // Load environment variables
 dotenv.config();
@@ -92,6 +93,9 @@ app.use("/api/chat", chatRoutes);
 
 // File upload routes
 app.use("/api/upload", uploadRoutes);
+
+// Evaluation routes
+app.use("/api/evaluate", evaluateRoutes);
 
 // ============================================
 // ERROR HANDLING
