@@ -3,6 +3,7 @@
  * Configures Google OAuth and local authentication
  */
 
+import "dotenv/config";
 import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { authConfig } from "../config/auth.js";
@@ -66,6 +67,10 @@ if (authConfig.google.clientID && authConfig.google.clientSecret) {
 				}
 			},
 		),
+	);
+} else {
+	console.warn(
+		"⚠️  Google OAuth strategy not registered - missing credentials",
 	);
 }
 
