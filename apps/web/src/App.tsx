@@ -18,9 +18,9 @@ function App() {
         <Route
           path="/chat"
           element={
-            <ProtectedRoute>
+            // <ProtectedRoute>
               <ChatPage />
-            </ProtectedRoute>
+            // </ProtectedRoute>
           }
         />
       </Routes>
