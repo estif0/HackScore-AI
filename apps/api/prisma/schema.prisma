@@ -1,0 +1,77 @@
+// HackScore-AI Prisma Schema
+// This schema defines the database structure for the AI hackathon judging system
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// User model - stores authenticated users
+model User {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  authProvider String        @map("auth_provider")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  
+  // Relations
+  chatSessions ChatSession[]
+  
+  @@map("users")
+}
+
+// ChatSession model - represents a single evaluation session
+model ChatSession {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  title       String
+  status      String   @default("evaluating") // "evaluating" | "completed"
+  finalScore  Float?   @map("final_score")
+  verdict     String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  
+  // Relations
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages      Message[]
+  uploadedFiles UploadedFile[]
+  
+  @@index([userId])
+  @@index([status])
+  @@map("chat_sessions")
+}
+
+// Message model - stores all messages in a chat session (user + agent)
+model Message {
+  id            String   @id @default(uuid())
+  chatSessionId String   @map("chat_session_id")
+  role          String   // "user" | "agent"
+  subtype       String   // "submission" | "rubric_score" | "final_verdict" | "system"
+  content       Json     // Flexible JSON structure for different message types
+  createdAt     DateTime @default(now()) @map("created_at")
+  
+  // Relations
+  chatSession ChatSession @relation(fields: [chatSessionId], references: [id], onDelete: Cascade)
+  
+  @@index([chatSessionId])
+  @@index([createdAt])
+  @@map("messages")
+}
+
+// UploadedFile model - stores metadata and extracted text from uploaded files
+model UploadedFile {
+  id            String   @id @default(uuid())
+  chatSessionId String   @map("chat_session_id")
+  filename      String
+  mimeType      String   @map("mime_type")
+  storageUrl    String   @map("storage_url")
+  extractedText String   @map("extracted_text") @db.Text
+  createdAt     DateTime @default(now()) @map("created_at")
+  
+  // Relations
+  chatSession ChatSession @relation(fields: [chatSessionId], references: [id], onDelete: Cascade)
+  
+  @@index([chatSessionId])
+  @@map("uploaded_files")
+}
