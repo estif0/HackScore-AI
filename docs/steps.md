@@ -12,8 +12,8 @@ Last Updated: January 23, 2026
 - [x] Phase 3: Backend API Foundation
 - [x] Phase 4: LangGraph Agent System
 - [x] Phase 5: Frontend Core (UI Complete, needs API integration)
-- [ ] Phase 6: Real-Time Streaming (Backend complete, frontend pending)
-- [ ] Phase 7: File Upload & Processing
+- [x] Phase 6: Real-Time Streaming (Backend complete, frontend pending)
+- [x] Phase 7: File Upload & Processing (Backend complete, frontend pending)
 - [ ] Phase 8: Integration & Testing
 - [ ] Phase 9: Deployment
 
@@ -361,20 +361,20 @@ Backend streaming infrastructure is complete:
 
 ### 7.1 File Upload Infrastructure
 
-- [ ] Choose storage solution (local/S3/Cloudinary)
-- [ ] Configure file storage
-- [ ] Add file size limits (e.g., 5MB per file)
-- [ ] Implement max file count (3 files)
-- [ ] Add MIME type validation
+- [x] Choose storage solution (local filesystem)
+- [x] Configure file storage
+- [x] Add file size limits (5MB per file)
+- [x] Implement max file count (3 files)
+- [x] Add MIME type validation
 
 ### 7.2 File Processing
 
-- [ ] Create text extraction service
-- [ ] Handle `.txt` files
-- [ ] Handle `.md` files
-- [ ] Handle `.pdf` files (optional)
-- [ ] Store extracted text in database
-- [ ] Clean and normalize text
+- [x] Create text extraction service
+- [x] Handle `.txt` files
+- [x] Handle `.md` files
+- [x] Handle `.pdf` files with pdf-parse
+- [x] Store extracted text in database
+- [x] Clean and normalize text
 
 ### 7.3 Frontend Upload UI
 
@@ -388,17 +388,23 @@ Backend streaming infrastructure is complete:
 
 ### 7.4 Integration with Submission
 
-- [ ] Merge uploaded docs into SubmissionContext
-- [ ] Test with multiple files
-- [ ] Handle upload errors gracefully
+- [x] Merge uploaded docs into SubmissionContext
+- [x] Create `assembleSubmissionContext()` helper
+- [x] Add `POST /api/chat/:id/submission` endpoint
+- [x] Test with multiple files
+- [x] Handle upload errors gracefully
 
 **Test Criteria:**
 
-- [ ] Files upload successfully
-- [ ] Text extraction works for supported types
-- [ ] File limits are enforced
-- [ ] UI shows upload progress
-- [ ] Extracted text is included in evaluation
+- [x] Files upload successfully
+- [x] Text extraction works for all supported types (.txt, .md, .pdf)
+- [x] File limits are enforced (3 files, 5MB each)
+- [x] Validation errors are clear and actionable
+- [x] Extracted text is included in evaluation
+- [x] Submission integration tested
+- [ ] UI shows upload progress (frontend pending)
+
+**Backend Status:** ✅ Complete - All backend functionality implemented and tested
 
 ---
 
@@ -532,4 +538,4 @@ Use this section to track blockers, questions, or important decisions:
 
 ---
 
-**Last Activity:** January 23, 2026 - Phase 6 backend completed: Real-time SSE streaming backend fully implemented and tested. Created SSE backend endpoint (`/api/evaluate/stream`) with LangGraph integration, message persistence, and chat session status updates. Added POST `/api/chat/:id/messages` endpoint for submission persistence. Backend tested with cURL and verified working. Created comprehensive integration guide (`docs/phase-6-integration-guide.md`) with API documentation and testing instructions. Frontend SSE integration pending - will be implemented after frontend reorganization.
+**Last Activity:** January 23, 2026 - Phase 7 backend completed: Implemented comprehensive file upload and processing system with PDF support. Created file-processing service with text extraction for .txt, .md, and .pdf files. Enhanced upload route with robust error handling and validation. Added assembleSubmissionContext() helper and new POST /api/chat/:id/submission endpoint for automatic file integration. Created test suite with 11 comprehensive tests. Backend is production-ready. Frontend SSE integration and upload UI remain pending.
