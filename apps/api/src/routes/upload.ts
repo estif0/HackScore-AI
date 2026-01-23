@@ -48,13 +48,22 @@ const fileFilter = (
 	file: Express.Multer.File,
 	cb: multer.FileFilterCallback,
 ) => {
-	// Use the file processing service's validation
+	// Check MIME type first
 	if (fileProcessing.isSupportedMimeType(file.mimetype)) {
+		cb(null, true);
+		return;
+	}
+
+	// If MIME type check fails, check file extension (browsers send different MIME types)
+	const ext = path.extname(file.originalname).toLowerCase();
+	const allowedExtensions = [".txt", ".md", ".markdown", ".pdf"];
+
+	if (allowedExtensions.includes(ext)) {
 		cb(null, true);
 	} else {
 		cb(
 			new Error(
-				`Invalid file type. Only ${fileProcessing.ALLOWED_MIME_TYPES.join(", ")} are allowed.`,
+				`Invalid file type. Only .txt, .md, and .pdf files are allowed.`,
 			),
 		);
 	}

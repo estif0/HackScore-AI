@@ -87,7 +87,9 @@ async function extractTextFromMarkdown(filePath: string): Promise<string> {
 async function extractTextFromPdf(filePath: string): Promise<string> {
 	try {
 		const dataBuffer = await fs.promises.readFile(filePath);
-		const parser = new PDFParse(dataBuffer);
+		// Convert Buffer to Uint8Array for pdf-parse
+		const uint8Array = new Uint8Array(dataBuffer);
+		const parser = new PDFParse(uint8Array);
 		const pdfData = await parser.getText();
 
 		if (!pdfData.text || pdfData.text.trim().length === 0) {
@@ -116,8 +118,18 @@ export async function extractTextFromFile(
 		throw new Error("File not found");
 	}
 
+	// If MIME type is not recognized, try to determine from file extension
+	let effectiveMimeType = mimeType;
+	if (!ALLOWED_MIME_TYPES.includes(mimeType)) {
+		const ext = filePath.substring(filePath.lastIndexOf(".")).toLowerCase();
+		const mimeFromExt = getMimeTypeFromExtension(ext);
+		if (mimeFromExt) {
+			effectiveMimeType = mimeFromExt;
+		}
+	}
+
 	// Route to appropriate extraction function
-	switch (mimeType) {
+	switch (effectiveMimeType) {
 		case SUPPORTED_MIME_TYPES.TXT:
 			return await extractTextFromTxt(filePath);
 
@@ -130,7 +142,9 @@ export async function extractTextFromFile(
 			return await extractTextFromPdf(filePath);
 
 		default:
-			throw new Error(`Unsupported file type: ${mimeType}`);
+			throw new Error(
+				`Unsupported file type: ${effectiveMimeType} (original: ${mimeType})`,
+			);
 	}
 }
 
@@ -267,10 +281,15 @@ export function validateFileMetadata(
 		);
 	}
 
-	// Check MIME type
-	if (!ALLOWED_MIME_TYPES.includes(mimeType)) {
+	// Check MIME type - also accept based on file extension (browsers send different MIME types)
+	const ext = getFileExtension(filename).toLowerCase();
+	const allowedExtensions = [".txt", ".md", ".markdown", ".pdf"];
+	const isMimeTypeValid = ALLOWED_MIME_TYPES.includes(mimeType);
+	const isExtensionValid = allowedExtensions.includes(ext);
+
+	if (!isMimeTypeValid && !isExtensionValid) {
 		errors.push(
-			`Unsupported file type. Allowed types: ${ALLOWED_MIME_TYPES.join(", ")}`,
+			`Unsupported file type. Allowed types: .txt, .md, .markdown, .pdf`,
 		);
 	}
 
