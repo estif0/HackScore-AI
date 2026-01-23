@@ -4,9 +4,12 @@ import dotenv from "dotenv";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
 import pg from "pg";
+import morgan from "morgan";
 import passport from "./config/passport.js";
 import { authConfig } from "./config/auth.js";
 import authRoutes from "./routes/auth.js";
+import chatRoutes from "./routes/chat.js";
+import uploadRoutes from "./routes/upload.js";
 
 // Load environment variables
 dotenv.config();
@@ -17,6 +20,9 @@ const PORT = process.env.PORT || 4000;
 // ============================================
 // MIDDLEWARE SETUP
 // ============================================
+
+// Request logging
+app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
 
 // CORS Configuration
 app.use(
@@ -77,6 +83,12 @@ app.get("/api", (_req, res) => {
 
 // Authentication routes
 app.use("/api/auth", authRoutes);
+
+// Chat session routes
+app.use("/api/chat", chatRoutes);
+
+// File upload routes
+app.use("/api/upload", uploadRoutes);
 
 // ============================================
 // ERROR HANDLING
