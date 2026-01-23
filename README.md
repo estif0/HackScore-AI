@@ -1,52 +1,166 @@
-# Turborepo starter
+# HackScore-AI
 
-This Turborepo starter is maintained by the Turborepo core team.
+**Real-Time AI Judging for Hackathon Pitches**
 
-## Using this example
+HackScore-AI is a chat-based AI judging system that simulates a real hackathon judging panel using multi-agent AI evaluation, providing structured, rubric-driven feedback for hackathon projects.
 
-Run the following command:
+## 🚀 Project Status
 
-```sh
-npx create-turbo@latest
-```
+- ✅ **Phase 1: Project Setup & Infrastructure** - Complete
+- ✅ **Phase 2: Database & Authentication** - Complete
+- 🔄 **Phase 3: Backend API Foundation** - In Progress
+- ⏳ **Phase 4: LangGraph Agent System** - Pending
+- ⏳ **Phase 5: Frontend Core** - Pending
 
-## What's inside?
+See [docs/steps.md](docs/steps.md) for detailed progress tracking.
 
-This Turborepo includes the following packages/apps:
+## 🏗️ Architecture
+
+This is a **pnpm workspace monorepo** managed with **Turborepo**.
 
 ### Apps and Packages
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+- `apps/api` - Express.js backend with Prisma ORM (Port: 4000)
+- `apps/web` - Vite + React frontend (Port: 3000)
+- `apps/docs` - Next.js documentation site
+- `@hackscore/shared` - Shared TypeScript types
+- `@hackscore/ui` - shadcn/ui component library
+- `@repo/eslint-config` - Shared ESLint configurations
+- `@repo/typescript-config` - Shared TypeScript configurations
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+### Tech Stack
 
-### Utilities
+**Backend:**
+- Node.js + Express + TypeScript
+- PostgreSQL + Prisma ORM
+- Passport.js (Authentication)
+- LangGraph (AI Agent Orchestration)
+- OpenAI/Gemini (LLM Provider)
 
-This Turborepo has some additional tools already setup for you:
+**Frontend:**
+- React + Vite + TypeScript
+- Tailwind CSS v4
+- shadcn/ui components
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+**Infrastructure:**
+- Docker Compose (PostgreSQL, Redis)
+- pnpm workspaces
+- Turborepo
 
-### Build
+## 🚀 Quick Start
 
-To build all apps and packages, run the following command:
+### Prerequisites
 
+- Node.js 18+ 
+- pnpm 9+
+- Docker & Docker Compose
+
+### 1. Clone and Install
+
+```bash
+git clone <repository-url>
+cd HackScore-AI
+pnpm install
 ```
-cd my-turborepo
 
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
+### 2. Environment Setup
 
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+```bash
+# Copy environment template
+cp .env.example apps/api/.env
+
+# Generate secure AUTH_SECRET
+openssl rand -base64 32
+
+# Update apps/api/.env with:
+# - DATABASE_URL (already configured)
+# - AUTH_SECRET (generated above)
+# - GOOGLE_CLIENT_ID (from Google Console)
+# - GOOGLE_CLIENT_SECRET (from Google Console)
 ```
+
+### 3. Start Database
+
+```bash
+docker compose up -d postgres
+```
+
+### 4. Run Migrations & Seed
+
+```bash
+cd apps/api
+pnpm prisma migrate dev
+pnpm db:seed
+```
+
+### 5. Start Development Servers
+
+```bash
+# Option 1: Start all apps with Turborepo
+cd ../..
+pnpm dev
+
+# Option 2: Start API only
+cd apps/api
+pnpm dev
+```
+
+### 6. Verify Setup
+
+```bash
+# Check API health
+curl http://localhost:4000/health
+
+# Check authentication
+curl http://localhost:4000/api/auth/session
+```
+
+## 📚 Documentation
+
+- [Project Overview](docs/project-overview.md) - Detailed specification
+- [Development Steps](docs/steps.md) - Task tracking
+- [Authentication Guide](docs/authentication.md) - Auth setup & API
+- [Database Reference](docs/database-reference.md) - Database commands
+- [Phase 2 Summary](docs/phase-2-summary.md) - Latest progress
+
+## 🔐 Authentication
+
+The system supports:
+
+- **Google OAuth 2.0** (production-ready)
+- **Magic Link Email** (simplified for MVP)
+
+See [Authentication Guide](docs/authentication.md) for setup instructions.
+
+## 💾 Database
+
+### Schema
+
+- `users` - User accounts
+- `chat_sessions` - Evaluation sessions  
+- `messages` - Chat messages (user + agent)
+- `uploaded_files` - File uploads metadata
+- `session` - Session storage (auto-created)
+
+### Commands
+
+```bash
+cd apps/api
+
+# Open Prisma Studio
+pnpm db:studio
+
+# Create migration
+pnpm prisma migrate dev --name migration_name
+
+# Reset database
+pnpm db:reset
+
+# Seed data
+pnpm db:seed
+```
+
+See [Database Reference](docs/database-reference.md) for more commands.
 
 You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
 

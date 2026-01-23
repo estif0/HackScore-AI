@@ -8,20 +8,46 @@
 		"build": "tsc",
 		"start": "node dist/index.js",
 		"check-types": "tsc --noEmit",
-		"lint": "eslint ."
+		"lint": "eslint .",
+		"db:migrate": "prisma migrate dev",
+		"db:seed": "tsx prisma/seed.ts",
+		"db:reset": "prisma migrate reset --force",
+		"db:studio": "prisma studio"
+	},
+	"prisma": {
+		"seed": "tsx prisma/seed.ts"
 	},
 	"dependencies": {
-		"express": "^4.21.2",
+		"@hackscore/shared": "workspace:*",
+		"@prisma/adapter-pg": "^7.3.0",
+		"@prisma/client": "^7.3.0",
+		"@types/connect-pg-simple": "^7.0.3",
+		"bcrypt": "^6.0.0",
+		"connect-pg-simple": "^10.0.0",
 		"cors": "^2.8.5",
 		"dotenv": "^16.4.7",
-		"@hackscore/shared": "workspace:*"
+		"express": "^4.21.2",
+		"express-session": "^1.19.0",
+		"jsonwebtoken": "^9.0.3",
+		"passport": "^0.7.0",
+		"passport-google-oauth20": "^2.0.0",
+		"passport-local": "^1.0.0",
+		"pg": "^8.17.2"
 	},
 	"devDependencies": {
-		"@types/express": "^5.0.0",
-		"@types/cors": "^2.8.17",
-		"@types/node": "^22.10.5",
-		"@repo/typescript-config": "workspace:*",
 		"@repo/eslint-config": "workspace:*",
+		"@repo/typescript-config": "workspace:*",
+		"@types/bcrypt": "^6.0.0",
+		"@types/cors": "^2.8.17",
+		"@types/express": "^5.0.0",
+		"@types/express-session": "^1.18.2",
+		"@types/jsonwebtoken": "^9.0.10",
+		"@types/node": "^22.15.3",
+		"@types/passport": "^1.0.17",
+		"@types/passport-google-oauth20": "^2.0.17",
+		"@types/passport-local": "^1.0.38",
+		"@types/pg": "^8.16.0",
+		"prisma": "^7.3.0",
 		"tsx": "^4.19.2",
 		"typescript": "5.9.2"
 	}
