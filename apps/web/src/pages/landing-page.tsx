@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
-import {Badge} from "@/components/ui/badge"
-import {Card } from "@/components/ui/card"
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Link } from "react-router-dom";
 import {
   ArrowRight,
   Zap,
@@ -15,7 +16,7 @@ import {
   Clock,
   Users,
   ChevronRight,
-} from "lucide-react"
+} from "lucide-react";
 
 const categories = [
   {
@@ -53,83 +54,87 @@ const categories = [
     color: "text-indigo-400",
     description: "Realistic scope & execution",
   },
-]
+];
 
 const features = [
   {
     icon: Zap,
     title: "Real-Time Streaming",
-    description: "Watch as AI agents evaluate your submission live with streaming SSE updates.",
+    description:
+      "Watch as AI agents evaluate your submission live with streaming SSE updates.",
   },
   {
     icon: Brain,
     title: "Multi-Agent System",
-    description: "5 specialized AI agents work in parallel to analyze different aspects of your project.",
+    description:
+      "5 specialized AI agents work in parallel to analyze different aspects of your project.",
   },
   {
     icon: Shield,
     title: "Consistent Rubric",
-    description: "RAG-powered rubric ensures fair, consistent scoring across all submissions.",
+    description:
+      "RAG-powered rubric ensures fair, consistent scoring across all submissions.",
   },
   {
     icon: Clock,
     title: "Instant Results",
-    description: "Get comprehensive feedback in seconds, not hours of manual review.",
+    description:
+      "Get comprehensive feedback in seconds, not hours of manual review.",
   },
-]
+];
 
 const stats = [
   { value: "5", label: "Evaluation Categories" },
   { value: "< 30s", label: "Average Evaluation Time" },
   { value: "99%", label: "Scoring Consistency" },
   { value: "24/7", label: "Always Available" },
-]
+];
 
 function AnimatedScore({ targetScore }: { targetScore: number }) {
-  const [score, setScore] = useState(0)
-  const [isVisible, setIsVisible] = useState(false)
+  const [score, setScore] = useState(0);
+  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsVisible(true), 500)
-    return () => clearTimeout(timer)
-  }, [])
+    const timer = setTimeout(() => setIsVisible(true), 500);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
-    if (!isVisible) return
-    const duration = 1500
-    const steps = 60
-    const increment = targetScore / steps
-    let current = 0
+    if (!isVisible) return;
+    const duration = 1500;
+    const steps = 60;
+    const increment = targetScore / steps;
+    let current = 0;
 
     const interval = setInterval(() => {
-      current += increment
+      current += increment;
       if (current >= targetScore) {
-        setScore(targetScore)
-        clearInterval(interval)
+        setScore(targetScore);
+        clearInterval(interval);
       } else {
-        setScore(current)
+        setScore(current);
       }
-    }, duration / steps)
+    }, duration / steps);
 
-    return () => clearInterval(interval)
-  }, [isVisible, targetScore])
+    return () => clearInterval(interval);
+  }, [isVisible, targetScore]);
 
-  return <span>{score.toFixed(1)}</span>
+  return <span>{score.toFixed(1)}</span>;
 }
 
 function ScoreCard({
   category,
   delay,
 }: {
-  category: (typeof categories)[0]
-  delay: number
+  category: (typeof categories)[0];
+  delay: number;
 }) {
-  const [isVisible, setIsVisible] = useState(false)
+  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsVisible(true), delay)
-    return () => clearTimeout(timer)
-  }, [delay])
+    const timer = setTimeout(() => setIsVisible(true), delay);
+    return () => clearTimeout(timer);
+  }, [delay]);
 
   return (
     <div
@@ -144,7 +149,9 @@ function ScoreCard({
           </div>
           <div>
             <p className="font-medium text-foreground">{category.name}</p>
-            <p className="text-sm text-muted-foreground">{category.description}</p>
+            <p className="text-sm text-muted-foreground">
+              {category.description}
+            </p>
           </div>
         </div>
         <div className={`text-2xl font-bold tabular-nums ${category.color}`}>
@@ -160,36 +167,36 @@ function ScoreCard({
         />
       </div>
     </div>
-  )
+  );
 }
 
 function StreamingText() {
-  const [text, setText] = useState("")
-  const fullText = "Analyzing submission for innovation patterns..."
+  const [text, setText] = useState("");
+  const fullText = "Analyzing submission for innovation patterns...";
 
   useEffect(() => {
-    let index = 0
+    let index = 0;
     const interval = setInterval(() => {
       if (index <= fullText.length) {
-        setText(fullText.slice(0, index))
-        index++
+        setText(fullText.slice(0, index));
+        index++;
       } else {
-        index = 0
+        index = 0;
       }
-    }, 50)
-    return () => clearInterval(interval)
-  }, [])
+    }, 50);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <span className="text-muted-foreground">
       {text}
       <span className="animate-pulse">|</span>
     </span>
-  )
+  );
 }
 
 export default function LandingPage() {
-  const [hoveredFeature, setHoveredFeature] = useState<number | null>(null)
+  const [hoveredFeature, setHoveredFeature] = useState<number | null>(null);
 
   return (
     <div className="min-h-screen bg-background">
@@ -205,22 +212,32 @@ export default function LandingPage() {
             </span>
           </div>
           <nav className="hidden items-center gap-8 md:flex">
-            <a href="#features" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+            <a
+              href="#features"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
               Features
             </a>
-            <a href="#how-it-works" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+            <a
+              href="#how-it-works"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
               How it Works
             </a>
-            <a href="#demo" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+            <a
+              href="#demo"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
               Demo
             </a>
           </nav>
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
-              Sign In
+              <Link to="/signin">Sign In</Link>
             </Button>
             <Button size="sm" className="gap-2">
-              Get Started <ArrowRight className="h-4 w-4" />
+              <Link to="/get-started">Get Started</Link>{" "}
+              <ArrowRight className="h-4 w-4" />
             </Button>
           </div>
         </div>
@@ -235,7 +252,10 @@ export default function LandingPage() {
           <div className="grid gap-12 lg:grid-cols-2 lg:gap-8">
             {/* Left Content */}
             <div className="flex flex-col justify-center">
-              <Badge variant="secondary" className="mb-6 w-fit gap-2 py-1.5 px-3">
+              <Badge
+                variant="secondary"
+                className="mb-6 w-fit gap-2 py-1.5 px-3"
+              >
                 <Sparkles className="h-3.5 w-3.5 text-accent" />
                 AI-Powered Evaluation
               </Badge>
@@ -246,15 +266,20 @@ export default function LandingPage() {
               </h1>
 
               <p className="mt-6 text-lg leading-relaxed text-muted-foreground text-pretty">
-                HackScore-AI uses multi-agent LLM technology to evaluate hackathon submissions across 5 key categories.
-                Get instant, consistent, and insightful scoring in real-time.
+                HackScore-AI uses multi-agent LLM technology to evaluate
+                hackathon submissions across 5 key categories. Get instant,
+                consistent, and insightful scoring in real-time.
               </p>
 
               <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
                 <Button size="lg" className="gap-2 text-base">
                   Start Evaluating <ArrowRight className="h-5 w-5" />
                 </Button>
-                <Button variant="outline" size="lg" className="gap-2 text-base bg-transparent">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="gap-2 text-base bg-transparent"
+                >
                   Watch Demo <ChevronRight className="h-5 w-5" />
                 </Button>
               </div>
@@ -263,8 +288,12 @@ export default function LandingPage() {
               <div className="mt-12 grid grid-cols-2 gap-6 sm:grid-cols-4">
                 {stats.map((stat, index) => (
                   <div key={index} className="text-center sm:text-left">
-                    <p className="text-2xl font-bold text-foreground">{stat.value}</p>
-                    <p className="text-sm text-muted-foreground">{stat.label}</p>
+                    <p className="text-2xl font-bold text-foreground">
+                      {stat.value}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {stat.label}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -278,7 +307,9 @@ export default function LandingPage() {
                   <div className="h-3 w-3 rounded-full bg-rose-500" />
                   <div className="h-3 w-3 rounded-full bg-amber-500" />
                   <div className="h-3 w-3 rounded-full bg-emerald-500" />
-                  <span className="ml-3 text-sm text-muted-foreground font-mono">evaluation-stream.tsx</span>
+                  <span className="ml-3 text-sm text-muted-foreground font-mono">
+                    evaluation-stream.tsx
+                  </span>
                 </div>
 
                 {/* Streaming Status */}
@@ -295,7 +326,11 @@ export default function LandingPage() {
                 {/* Score Cards */}
                 <div className="space-y-3">
                   {categories.map((category, index) => (
-                    <ScoreCard key={category.name} category={category} delay={index * 200 + 800} />
+                    <ScoreCard
+                      key={category.name}
+                      category={category}
+                      delay={index * 200 + 800}
+                    />
                   ))}
                 </div>
 
@@ -303,12 +338,20 @@ export default function LandingPage() {
                 <div className="mt-6 rounded-xl border border-accent/30 bg-accent/10 p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-muted-foreground">Final Verdict</p>
-                      <p className="text-2xl font-bold text-accent">HIGHLY RECOMMENDED</p>
+                      <p className="text-sm text-muted-foreground">
+                        Final Verdict
+                      </p>
+                      <p className="text-2xl font-bold text-accent">
+                        HIGHLY RECOMMENDED
+                      </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-sm text-muted-foreground">Overall Score</p>
-                      <p className="text-3xl font-bold tabular-nums text-foreground">8.9</p>
+                      <p className="text-sm text-muted-foreground">
+                        Overall Score
+                      </p>
+                      <p className="text-3xl font-bold tabular-nums text-foreground">
+                        8.9
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -334,7 +377,8 @@ export default function LandingPage() {
               Built for Modern Hackathons
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              Everything you need to evaluate hackathon submissions fairly, consistently, and at scale.
+              Everything you need to evaluate hackathon submissions fairly,
+              consistently, and at scale.
             </p>
           </div>
 
@@ -352,7 +396,9 @@ export default function LandingPage() {
                   <feature.icon className="h-6 w-6" />
                 </div>
                 <h3 className="mb-2 text-lg font-semibold">{feature.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{feature.description}</p>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {feature.description}
+                </p>
               </Card>
             ))}
           </div>
@@ -360,7 +406,10 @@ export default function LandingPage() {
       </section>
 
       {/* How It Works Section */}
-      <section id="how-it-works" className="border-t border-border bg-secondary/20 py-20 lg:py-32">
+      <section
+        id="how-it-works"
+        className="border-t border-border bg-secondary/20 py-20 lg:py-32"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <Badge variant="secondary" className="mb-4 gap-2">
@@ -371,7 +420,8 @@ export default function LandingPage() {
               Three Steps to Fair Evaluation
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              Submit your project, let AI agents analyze it, and get comprehensive feedback instantly.
+              Submit your project, let AI agents analyze it, and get
+              comprehensive feedback instantly.
             </p>
           </div>
 
@@ -403,7 +453,9 @@ export default function LandingPage() {
                   </div>
                   <div>
                     <h3 className="text-xl font-semibold">{item.title}</h3>
-                    <p className="mt-2 text-muted-foreground leading-relaxed">{item.description}</p>
+                    <p className="mt-2 text-muted-foreground leading-relaxed">
+                      {item.description}
+                    </p>
                   </div>
                 </div>
                 {index < 2 && (
@@ -424,13 +476,18 @@ export default function LandingPage() {
                 Ready to Elevate Your Hackathon?
               </h2>
               <p className="mt-4 text-lg text-muted-foreground">
-                Join hundreds of hackathon organizers using AI-powered evaluation to discover the best projects.
+                Join hundreds of hackathon organizers using AI-powered
+                evaluation to discover the best projects.
               </p>
               <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
                 <Button size="lg" className="gap-2 text-base">
                   Start Free Trial <ArrowRight className="h-5 w-5" />
                 </Button>
-                <Button variant="outline" size="lg" className="text-base bg-transparent">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="text-base bg-transparent"
+                >
                   Contact Sales
                 </Button>
               </div>
@@ -457,13 +514,22 @@ export default function LandingPage() {
               Built with LangGraph, Next.js, and shadcn/ui
             </p>
             <div className="flex items-center gap-6">
-              <a href="#" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+              <a
+                href="#"
+                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+              >
                 Privacy
               </a>
-              <a href="#" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+              <a
+                href="#"
+                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+              >
                 Terms
               </a>
-              <a href="#" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+              <a
+                href="#"
+                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+              >
                 GitHub
               </a>
             </div>
@@ -471,5 +537,5 @@ export default function LandingPage() {
         </div>
       </footer>
     </div>
-  )
+  );
 }
