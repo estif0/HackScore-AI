@@ -12,8 +12,8 @@ Last Updated: January 23, 2026
 - [x] Phase 3: Backend API Foundation
 - [x] Phase 4: LangGraph Agent System
 - [x] Phase 5: Frontend Core (UI Complete, needs API integration)
-- [ ] Phase 6: Real-Time Streaming
-- [ ] Phase 7: File Upload & Processing
+- [x] Phase 6: Real-Time Streaming (Backend complete, frontend pending)
+- [x] Phase 7: File Upload & Processing (Backend complete, frontend pending)
 - [ ] Phase 8: Integration & Testing
 - [ ] Phase 9: Deployment
 
@@ -295,24 +295,24 @@ Last Updated: January 23, 2026
 
 ### 6.1 SSE Backend Implementation
 
-- [ ] Create `GET /api/evaluate/stream` endpoint
-- [ ] Set up SSE headers and connection
-- [ ] Implement SSE event types:
-  - [ ] `analysis_started`
-  - [ ] `category_score`
-  - [ ] `final_verdict`
-  - [ ] `evaluation_complete`
-- [ ] Connect LangGraph output to SSE stream
-- [ ] Add error handling for dropped connections
-- [ ] Test SSE in isolation
+- [x] Create `GET /api/evaluate/stream` endpoint
+- [x] Set up SSE headers and connection
+- [x] Implement SSE event types:
+  - [x] `analysis_started`
+  - [x] `category_score`
+  - [x] `final_verdict`
+  - [x] `evaluation_complete`
+- [x] Connect LangGraph output to SSE stream
+- [x] Add error handling for dropped connections
+- [x] Test SSE in isolation
 
 ### 6.2 Message Persistence During Streaming
 
-- [ ] Save messages as events occur
-- [ ] Ensure atomicity of writes
-- [ ] Handle connection interruptions gracefully
-- [ ] Update chat session status
-- [ ] Store final score and verdict
+- [x] Save messages as events occur
+- [x] Ensure atomicity of writes
+- [x] Handle connection interruptions gracefully
+- [x] Update chat session status
+- [x] Store final score and verdict
 
 ### 6.3 Frontend SSE Integration
 
@@ -326,12 +326,34 @@ Last Updated: January 23, 2026
 
 **Test Criteria:**
 
-- [ ] SSE connection establishes successfully
-- [ ] Events stream in real-time
-- [ ] Messages persist to database
-- [ ] Frontend updates live
-- [ ] Connection errors are handled
-- [ ] Reconnection works
+- [x] SSE connection establishes successfully (backend tested with cURL)
+- [x] Events stream in real-time (backend tested)
+- [x] Messages persist to database (backend tested)
+- [ ] Frontend hook updates live
+- [ ] Connection errors are handled in UI
+- [ ] Reconnection works with exponential backoff
+
+**Implementation Details:**
+
+Backend streaming infrastructure is complete:
+
+1. **Backend (`apps/api/src/routes/evaluate.ts`):**
+   - GET `/api/evaluate/stream?chatSessionId={id}` endpoint
+   - SSE headers and event streaming
+   - Message persistence before each event
+   - Chat session status updates
+   - Error handling
+   - Tested with cURL and verified working
+
+2. **Additional Endpoints:**
+   - POST `/api/chat/:id/messages` for saving submission messages
+
+3. **Documentation:**
+   - Complete backend implementation guide in `docs/phase-6-backend.md`
+   - API documentation and testing instructions
+   - Frontend integration examples for future implementation
+
+**Status:** Phase 6 backend is 100% complete and tested. Frontend SSE integration is pending - will be implemented after frontend reorganization is complete. See `docs/phase-6-backend.md` for backend API details and future frontend integration plan.
 
 ---
 
@@ -339,20 +361,20 @@ Last Updated: January 23, 2026
 
 ### 7.1 File Upload Infrastructure
 
-- [ ] Choose storage solution (local/S3/Cloudinary)
-- [ ] Configure file storage
-- [ ] Add file size limits (e.g., 5MB per file)
-- [ ] Implement max file count (3 files)
-- [ ] Add MIME type validation
+- [x] Choose storage solution (local filesystem)
+- [x] Configure file storage
+- [x] Add file size limits (5MB per file)
+- [x] Implement max file count (3 files)
+- [x] Add MIME type validation
 
 ### 7.2 File Processing
 
-- [ ] Create text extraction service
-- [ ] Handle `.txt` files
-- [ ] Handle `.md` files
-- [ ] Handle `.pdf` files (optional)
-- [ ] Store extracted text in database
-- [ ] Clean and normalize text
+- [x] Create text extraction service
+- [x] Handle `.txt` files
+- [x] Handle `.md` files
+- [x] Handle `.pdf` files with pdf-parse
+- [x] Store extracted text in database
+- [x] Clean and normalize text
 
 ### 7.3 Frontend Upload UI
 
@@ -366,17 +388,23 @@ Last Updated: January 23, 2026
 
 ### 7.4 Integration with Submission
 
-- [ ] Merge uploaded docs into SubmissionContext
-- [ ] Test with multiple files
-- [ ] Handle upload errors gracefully
+- [x] Merge uploaded docs into SubmissionContext
+- [x] Create `assembleSubmissionContext()` helper
+- [x] Add `POST /api/chat/:id/submission` endpoint
+- [x] Test with multiple files
+- [x] Handle upload errors gracefully
 
 **Test Criteria:**
 
-- [ ] Files upload successfully
-- [ ] Text extraction works for supported types
-- [ ] File limits are enforced
-- [ ] UI shows upload progress
-- [ ] Extracted text is included in evaluation
+- [x] Files upload successfully
+- [x] Text extraction works for all supported types (.txt, .md, .pdf)
+- [x] File limits are enforced (3 files, 5MB each)
+- [x] Validation errors are clear and actionable
+- [x] Extracted text is included in evaluation
+- [x] Submission integration tested
+- [ ] UI shows upload progress (frontend pending)
+
+**Backend Status:** ✅ Complete - All backend functionality implemented and tested
 
 ---
 
@@ -510,4 +538,4 @@ Use this section to track blockers, questions, or important decisions:
 
 ---
 
-**Last Activity:** January 23, 2026 - Phase 5 completed: Full frontend UI implementation using React + Vite with Tailwind CSS v4. Created comprehensive authentication pages (signin-page.tsx, signup-page.tsx) with OAuth support for Google, GitHub, and Discord. Built complete chat interface (chat-page.tsx) with collapsible sidebar, message-based UI, file upload interface (max 3 files), and simulated real-time evaluation streaming. Implemented landing page with animated score demonstrations. Added auth store (Zustand), protected routes, and auth provider. Created shadcn/ui components: Button, Card, Textarea, Badge, Tooltip, ScrollArea. UI is 95% complete and production-ready with demo data - ready for backend API integration in Phase 6.
+**Last Activity:** January 23, 2026 - Phase 7 backend completed: Implemented comprehensive file upload and processing system with PDF support. Created file-processing service with text extraction for .txt, .md, and .pdf files. Enhanced upload route with robust error handling and validation. Added assembleSubmissionContext() helper and new POST /api/chat/:id/submission endpoint for automatic file integration. Created test suite with 11 comprehensive tests. Backend is production-ready. Frontend SSE integration and upload UI remain pending.
