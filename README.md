@@ -1,54 +1,60 @@
+
 # HackScore-AI
 
-**Real-Time AI Judging for Hackathon Pitches**
+Professional, reproducible AI judging for hackathon pitches.
 
-HackScore-AI is a chat-based AI judging system that simulates a real hackathon judging panel using multi-agent AI evaluation, providing structured, rubric-driven feedback for hackathon projects.
+HackScore-AI is a production-minded prototype that evaluates project submissions using a LangGraph multi-agent pipeline and a fixed five-category rubric. The system streams evaluation progress via Server-Sent Events (SSE) while persisting every event so evaluations can be replayed verbatim.
 
----
+**Key Features**
 
-## 🚀 Project Status
+- **Multi-agent evaluation:** Parallel category evaluators orchestrated by LangGraph produce numeric scores and concise reasoning.
+- **Fixed rubric:** Five categories — Innovation, Technical Complexity, Practical Impact, Clarity & Presentation, Feasibility — each scored 1–10.
+- **Real-time streaming + persistence:** SSE for live UX; every SSE event is written to the database before delivery for faithful replay.
+- **Submission ingestion:** Text inputs and file uploads (max 3 files, 5 MB each) are processed and included in the evaluation context.
 
-- ✅ **Phase 1: Project Setup & Infrastructure** - Complete
-- ✅ **Phase 2: Database & Authentication** - Complete
-- 🔄 **Phase 3: Backend API Foundation** - In Progress
-- ⏳ **Phase 4: LangGraph Agent System** - Pending
-- ⏳ **Phase 5: Frontend Core** - Pending
+**Repository Snapshot**
 
-See [docs/steps.md](docs/steps.md) for detailed progress tracking.
+- `apps/api` — Express backend, Prisma ORM, LangGraph agents, SSE evaluation endpoint
+- `apps/web` — Vite + React frontend (evaluation UI and SSE client)
+- `apps/docs` — Next.js documentation site
+- `packages/*` — shared types, UI components, and workspace configs
 
----
+**Tech Stack**
 
-## 🏗️ Architecture
+- Backend: Node.js, Express, TypeScript, Prisma, PostgreSQL
+- Frontend: React, Vite, TypeScript, Tailwind CSS, shadcn/ui
+- AI: LangGraph orchestration with OpenAI/Gemini LLMs
+- Infra: pnpm workspace, Turborepo, Docker Compose for local services
 
-This is a **pnpm workspace monorepo** managed with **Turborepo**.
+Quickstart (development)
 
-### Apps and Packages
+1. Install dependencies at repo root:
 
-- `apps/api` - Express.js backend with Prisma ORM (Port: 4000)  
-- `apps/web` - Vite + React frontend (Port: 3000)  
-- `apps/docs` - Next.js documentation site  
-- `@hackscore/shared` - Shared TypeScript types  
-- `@hackscore/ui` - shadcn/ui component library  
-- `@repo/eslint-config` - Shared ESLint configurations  
-- `@repo/typescript-config` - Shared TypeScript configurations  
+```bash
+pnpm install
+```
 
-### Tech Stack
+1. Start local services (Postgres, Redis) and apps (example using Docker Compose):
 
-**Backend:**  
-- Node.js + Express + TypeScript  
-- PostgreSQL + Prisma ORM  
-- Passport.js (Authentication)  
-- LangGraph (AI Agent Orchestration)  
-- OpenAI/Gemini (LLM Provider)  
+```bash
+docker-compose up --build
+pnpm -w turbo run dev
+```
 
-**Frontend:**  
-- React + Vite + TypeScript  
-- Tailwind CSS v4  
-- shadcn/ui components  
+1. Backend API runs on `http://localhost:4000` and frontend on `http://localhost:3000` by default (see `docs/steps.md` for environment variables and detailed steps).
 
-**Infrastructure:**  
-- Docker Compose (PostgreSQL, Redis)  
-- pnpm workspaces  
-- Turborepo  
+Environment (important)
 
----
+- `OPENAI_API_KEY` or `GEMINI_API_KEY` — LLM provider key
+- `DATABASE_URL` — Postgres connection string
+- `AUTH_SECRET` — session/auth secret
+
+Contributing
+
+- See `docs/steps.md` for project status, development workflow, and testing guidance. Open issues or PRs with clear descriptions and small, focused changes.
+
+License
+
+- MIT — see `LICENSE` (if present) or add a license file to publish.
+
+For more detailed setup and development tasks, consult `docs/steps.md`.
